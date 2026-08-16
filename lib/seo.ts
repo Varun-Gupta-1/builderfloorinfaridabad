@@ -1,28 +1,35 @@
 import { Metadata } from 'next';
 import { siteConfig } from '@/lib/siteConfig';
 
+const routeLabels: Record<string, string> = {
+  '/builder-floors-faridabad': 'Builder Floors in Faridabad',
+  '/localities': 'Faridabad Localities',
+  '/projects': 'Projects',
+  '/projects/ongoing': 'Ongoing Projects',
+  '/projects/completed': 'Completed Projects',
+  '/about': 'About Us',
+  '/contact': 'Contact',
+  '/privacy-policy': 'Privacy Policy'
+};
+
+function titleCase(slug: string) {
+  return slug
+    .split('-')
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
+}
+
 function buildBreadcrumbJsonLd(pathname: string) {
   const base = siteConfig.url;
-  const items = [
-    { id: `${base}/`, name: 'Home' }
-  ];
+  const items = [{ id: `${base}/`, name: 'Home' }];
 
-  if (pathname.startsWith('/cities')) {
-    items.push({ id: `${base}/cities`, name: 'Cities' });
-    if (pathname !== '/cities') {
-      const city = pathname.split('/').pop();
-      items.push({ id: `${base}${pathname}`, name: city?.replace(/-/g, ' ') ?? 'City' });
-    }
-  } else if (pathname.startsWith('/projects')) {
-    items.push({ id: `${base}/projects`, name: 'Projects' });
-    if (pathname !== '/projects') {
-      const project = pathname.split('/').pop();
-      items.push({ id: `${base}${pathname}`, name: project?.replace(/-/g, ' ') ?? 'Project' });
-    }
-  } else if (pathname === '/about') {
-    items.push({ id: `${base}/about`, name: 'About' });
-  } else if (pathname === '/contact') {
-    items.push({ id: `${base}/contact`, name: 'Contact' });
+  if (pathname !== '/') {
+    const segments = pathname.split('/').filter(Boolean);
+    let current = '';
+    segments.forEach((segment) => {
+      current += `/${segment}`;
+      items.push({ id: `${base}${current}`, name: routeLabels[current] ?? titleCase(segment) });
+    });
   }
 
   return {
@@ -41,17 +48,17 @@ export function buildMetadata({
   title,
   description,
   pathname,
-  keywords
+  keywords,
+  image
 }: {
   title: string;
   description: string;
   pathname: string;
   keywords: string[];
+  image?: string;
 }): Metadata {
   const url = `${siteConfig.url}${pathname}`;
-  const socialImage = process.env.NEXT_PUBLIC_SOCIAL_IMAGE ?? `https://via.placeholder.com/1200x630.png?text=${encodeURIComponent(
-    'Builder+Floor+in+Faridabad'
-  )}`;
+  const socialImage = `${siteConfig.url}${image ?? siteConfig.socialImage}`;
 
   return {
     title,
@@ -66,12 +73,13 @@ export function buildMetadata({
       url,
       siteName: siteConfig.name,
       type: 'website',
+      locale: 'en_IN',
       images: [
         {
           url: socialImage,
           width: 1200,
           height: 630,
-          alt: `${siteConfig.name} preview image`
+          alt: title
         }
       ]
     },
@@ -84,151 +92,121 @@ export function buildMetadata({
     keywords,
     robots: {
       index: true,
-      follow: true
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
+        'max-video-preview': -1
+      }
     }
   };
 }
 
-export function buildJsonLd(pathname: string) {
-  const url = `${siteConfig.url}${pathname}`;
-  const branches = siteConfig.locations?.map((location) => ({
-    '@type': 'LocalBusiness',
-    name: `${siteConfig.name} - ${location.name}`,
-    url,
-    telephone: siteConfig.telephone,
-    email: siteConfig.email,
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: location.address.street,
-      addressLocality: location.address.city,
-      addressRegion: location.address.region,
-      postalCode: location.address.postalCode,
-      addressCountry: location.address.country
-    },
-    geo: {
-      '@type': 'GeoCoordinates',
-      latitude: location.geo.latitude,
-      longitude: location.geo.longitude
-    }
-  })) || [];
+const postalAddress = {
+  '@type': 'PostalAddress',
+  streetAddress: siteConfig.address.street,
+  addressLocality: siteConfig.address.city,
+  addressRegion: siteConfig.address.region,
+  postalCode: siteConfig.address.postalCode,
+  addressCountry: 'IN'
+};
 
-  const agent = {
+const openingHours = {
+  '@type': 'OpeningHoursSpecification',
+  dayOfWeek: siteConfig.openingHours.days,
+  opens: siteConfig.openingHours.opens,
+  closes: siteConfig.openingHours.closes
+};
+
+/**
+ * One canonical RealEstateAgent entity (@id-linked so every page reinforces the
+ * same local business) plus a page-level breadcrumb trail.
+ */
+export function buildJsonLd(pathname: string) {
+  const businessId = `${siteConfig.url}/#organization`;
+  const url = `${siteConfig.url}${pathname}`;
+
+  const business = {
     '@context': 'https://schema.org',
     '@type': 'RealEstateAgent',
+    '@id': businessId,
     name: siteConfig.name,
-    url,
-    telephone: siteConfig.telephone,
-    email: siteConfig.email,
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: siteConfig.address.street,
-      addressLocality: siteConfig.address.city,
-      addressRegion: siteConfig.address.region,
-      postalCode: siteConfig.address.postalCode,
-      addressCountry: siteConfig.address.country
-    },
-    areaServed: ['Gurgaon', 'Faridabad', 'Mumbai', 'Noida'],
+    legalName: siteConfig.legalName,
     description: siteConfig.description,
-    hasOfferCatalog: {
-      '@type': 'OfferCatalog',
-      name: 'Builder floor services',
-      itemListElement: [
-        { '@type': 'OfferCatalog', 'name': 'Luxury residential builder floors' },
-        { '@type': 'OfferCatalog', 'name': 'Ready to move independent builder floors' },
-        { '@type': 'OfferCatalog', 'name': '3BHK/4BHK builder floors' }
-      ]
-    },
-    sameAs: siteConfig.sameAs || []
-  };
-
-  const org = {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    name: siteConfig.name,
     url: siteConfig.url,
+    image: `${siteConfig.url}${siteConfig.socialImage}`,
     logo: `${siteConfig.url}/favicon.svg`,
     telephone: siteConfig.telephone,
     email: siteConfig.email,
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: siteConfig.address.street,
-      addressLocality: siteConfig.address.city,
-      addressRegion: siteConfig.address.region,
-      postalCode: siteConfig.address.postalCode,
-      addressCountry: siteConfig.address.country
-    },
-    sameAs: siteConfig.sameAs || [],
-    department: branches
-  };
-
-  const mainLocalBusiness = {
-    '@context': 'https://schema.org',
-    '@type': 'LocalBusiness',
-    name: siteConfig.name,
-    image: `${siteConfig.url}/favicon.svg`,
-    '@id': siteConfig.url,
-    url: siteConfig.url,
-    telephone: siteConfig.telephone,
-    email: siteConfig.email,
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: siteConfig.address.street,
-      addressLocality: siteConfig.address.city,
-      addressRegion: siteConfig.address.region,
-      postalCode: siteConfig.address.postalCode,
-      addressCountry: siteConfig.address.country
-    },
+    priceRange: siteConfig.priceRange,
+    address: postalAddress,
     geo: {
       '@type': 'GeoCoordinates',
-      latitude: siteConfig.geo?.latitude ?? 0,
-      longitude: siteConfig.geo?.longitude ?? 0
+      latitude: siteConfig.geo.latitude,
+      longitude: siteConfig.geo.longitude
     },
-    sameAs: siteConfig.sameAs || [],
-    hasPOS: branches
+    areaServed: siteConfig.areaServed.map((area) => ({ '@type': 'Place', name: area })),
+    openingHoursSpecification: [openingHours],
+    contactPoint: [
+      {
+        '@type': 'ContactPoint',
+        telephone: siteConfig.telephone,
+        contactType: 'sales',
+        areaServed: 'IN',
+        availableLanguage: ['English', 'Hindi']
+      }
+    ],
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: 'Builder floor services in Faridabad',
+      itemListElement: [
+        { '@type': 'OfferCatalog', name: '3BHK builder floors in Faridabad' },
+        { '@type': 'OfferCatalog', name: '4BHK builder floors in Faridabad' },
+        { '@type': 'OfferCatalog', name: 'Ready to move independent floors in Faridabad' }
+      ]
+    },
+    sameAs: siteConfig.sameAs
   };
 
-  const breadcrumb = buildBreadcrumbJsonLd(pathname);
+  const webPage = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': `${url}#webpage`,
+    url,
+    isPartOf: { '@id': `${siteConfig.url}/#website` },
+    about: { '@id': businessId },
+    inLanguage: 'en-IN'
+  };
 
-  const faqPage = pathname === '/' ? {
+  const website = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${siteConfig.url}/#website`,
+    url: siteConfig.url,
+    name: siteConfig.name,
+    inLanguage: 'en-IN',
+    publisher: { '@id': businessId }
+  };
+
+  return [business, website, webPage, buildBreadcrumbJsonLd(pathname)];
+}
+
+export type Faq = { question: string; answer: string };
+
+/** Only call this when the same Q&A pairs are rendered visibly on the page. */
+export function buildFaqJsonLd(faqs: Faq[]) {
+  return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: 'What is the best locality for builder floors in Faridabad?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Sector 15 and Sector 14 are popular choices for premium builder floors; Neharpar and Sector 37 are value-focused areas.'
-        }
-      },
-      {
-        '@type': 'Question',
-        name: 'Are builder floors a good investment in Faridabad?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Well-located builder floors often have steady demand and good resale potential, especially in established sectors.'
-        }
-      },
-      {
-        '@type': 'Question',
-        name: 'Which sectors have premium builder floors?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Sector 15, Sector 14 and Sector 21 are known for premium builder floor communities.'
-        }
-      },
-      {
-        '@type': 'Question',
-        name: 'How can I contact you for property options?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Call us, send a message, or submit the enquiry form and our team will respond promptly.'
-        }
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer
       }
-    ]
-  } : null;
-
-  const jsonLd: any[] = [agent, org, mainLocalBusiness, breadcrumb];
-  if (faqPage) jsonLd.push(faqPage);
-  return jsonLd;
+    }))
+  };
 }

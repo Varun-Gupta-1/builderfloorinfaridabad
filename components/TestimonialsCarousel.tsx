@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import LazyImage from '@/components/LazyImage';
 import { imageAltTemplates } from '@/lib/imageAlts';
@@ -8,28 +9,28 @@ const testimonials = [
   {
     name: 'Aisha Verma',
     role: 'Home Buyer, Sector 15',
-    project: '4 BHK Builder Floor',
-    location: 'Faridabad',
+    project: '4BHK Builder Floor',
+    location: 'Sector 15, Faridabad',
     rating: 5,
-    quote: 'The team delivered a luxury builder floor with every detail handled professionally and a seamless handover experience.',
+    quote: 'They shortlisted four floors in Sector 15 that actually fit our budget, and handled the paperwork end to end. Handover was exactly on the date we were promised.',
     photo: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=facearea&facepad=3&w=256&h=256&q=80'
   },
   {
     name: 'Rohit Sharma',
-    role: 'Investor, Golf Course Road',
-    project: 'Premium Builder Floor',
-    location: 'Gurgaon',
+    role: 'Investor, Greater Faridabad',
+    project: '3BHK Builder Floor',
+    location: 'Sector 85, Faridabad',
     rating: 5,
-    quote: 'Strong on-market insight and post-sales support made this purchase decision easy and confident.',
+    quote: 'Honest advice on which Greater Faridabad sectors were worth the money. The title check caught an issue on the first property we liked, which saved us a lot of trouble.',
     photo: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=facearea&facepad=3&w=256&h=256&q=80'
   },
   {
     name: 'Neha Jain',
-    role: 'Buyer, Powai',
-    project: 'Luxury Penthouse',
-    location: 'Mumbai',
+    role: 'Home Buyer, Neharpar',
+    project: '3BHK Independent Floor',
+    location: 'Neharpar, Faridabad',
     rating: 5,
-    quote: 'From interior design consultations to final delivery, the process was smooth and transparent.',
+    quote: 'We were new to Faridabad and had no idea where to start. The sector-by-sector walkthrough made the decision straightforward, and site visits were arranged the same week.',
     photo: 'https://images.unsplash.com/photo-1544723795-3fb6469f5b39?auto=format&fit=facearea&facepad=3&w=256&h=256&q=80'
   }
 ];
@@ -52,10 +53,11 @@ export default function TestimonialsCarousel() {
       <div className="mx-auto max-w-3xl text-center">
         <p className="text-sm font-semibold uppercase tracking-[0.28em] text-blue-600">Client Stories</p>
         <h2 className="mt-4 text-4xl font-semibold tracking-tight text-slate-950 sm:text-5xl">
-          Trusted by buyers across our service cities.
+          Trusted by builder floor buyers across Faridabad.
         </h2>
         <p className="mt-4 text-base leading-8 text-slate-600">
-          Real project feedback, five-star service, and video-first testimonials from satisfied clients.
+          Feedback from families and investors who bought independent floors in Sector 15, Greater Faridabad and
+          Neharpar.
         </p>
       </div>
 
@@ -87,12 +89,12 @@ export default function TestimonialsCarousel() {
             <p className="font-semibold text-slate-950">Project details</p>
             <p className="mt-2">{testimonial.project} in {testimonial.location}</p>
           </div>
-          <button className="inline-flex items-center gap-3 rounded-full bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/15">
-              ▶
+          <Link href="/contact" className="inline-flex items-center gap-3 rounded-full bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/15" aria-hidden="true">
+              →
             </span>
-            Watch video testimonial
-          </button>
+            Start your Faridabad search
+          </Link>
         </div>
 
         <div className="space-y-4 rounded-[32px] border border-slate-200 bg-slate-950 p-8 text-white shadow-xl">

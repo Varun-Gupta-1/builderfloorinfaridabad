@@ -1,32 +1,32 @@
 const services = [
   {
-    title: 'Custom Builder Floors',
-    description: 'Tailored layouts, finishes, and floor plans designed for your lifestyle.',
-    icon: '🛠️'
+    title: 'Sector Shortlisting',
+    description: 'We match your budget and commute to the right Faridabad sectors before you spend a weekend on visits.',
+    icon: '📍'
   },
   {
-    title: 'Luxury Penthouses',
-    description: 'Premium penthouse designs with panoramic views and smart amenities.',
-    icon: '🏙️'
+    title: 'Ready-to-Move Floors',
+    description: 'Completed 3BHK and 4BHK independent floors with finished interiors, lift and covered parking.',
+    icon: '🏠'
   },
   {
-    title: 'Smart Homes',
-    description: 'Connected homes with automation, climate control, and advanced security.',
-    icon: '💡'
+    title: 'Site Visits',
+    description: 'Guided visits across Sector 15, Sector 21, Neharpar and Greater Faridabad, arranged the same week.',
+    icon: '🚗'
   },
   {
-    title: 'Interior Design',
-    description: 'Curated interiors that combine modern elegance with functional comfort.',
-    icon: '🛋️'
-  },
-  {
-    title: 'Legal Assistance',
-    description: 'Smooth transactions with end-to-end documentation and compliance support.',
+    title: 'Title & Approval Checks',
+    description: 'Verification of ownership chain, approved building plans, covered area and occupancy status.',
     icon: '📜'
   },
   {
-    title: 'Post-Sales Support',
-    description: 'Dedicated aftercare for handover, warranty, and property maintenance.',
+    title: 'Price Negotiation',
+    description: 'Sector-level rate benchmarks so you know what a fair Faridabad price actually looks like.',
+    icon: '💬'
+  },
+  {
+    title: 'Registry & Handover',
+    description: 'Support through the sale deed, registry appointment, possession and post-handover snags.',
     icon: '🤝'
   }
 ];
@@ -37,10 +37,12 @@ export default function ServicesGrid() {
       <div className="mx-auto max-w-3xl text-center">
         <p className="text-sm font-semibold uppercase tracking-[0.28em] text-blue-600">Our Services</p>
         <h2 className="mt-4 text-4xl font-semibold tracking-tight text-slate-950 sm:text-5xl">
-          End-to-end real estate services for premium properties.
+          End-to-end support for your builder floor in Faridabad.
         </h2>
         <p className="mt-4 text-base leading-8 text-slate-600">
-          Our service offering is built for buyers seeking premium builder floors in Gurgaon, Faridabad, Mumbai and Noida. We support luxury independent floors, ready to move 3BHK 4BHK builder floors, independent residential design and modern amenities with project matchmaking, legal clarity and move-in ready guidance.
+          From the first shortlist to the day you get the keys, we handle every step of buying a builder floor in
+          Faridabad — matching you to ready-to-move 3BHK and 4BHK independent floors, verifying titles and approved
+          plans, negotiating price, and staying with you through registry and handover.
         </p>
       </div>
 

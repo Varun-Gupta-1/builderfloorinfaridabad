@@ -1,7 +1,8 @@
 import { buildMetadata, buildJsonLd } from '@/lib/seo';
+import JsonLd from '@/components/JsonLd';
 
 export const metadata = buildMetadata({
-  title: 'Privacy Policy | Builder Floor in Faridabad',
+  title: 'Privacy Policy',
   description: 'Read the privacy policy for Builder Floor in Faridabad and learn how we protect personal information submitted through the website.',
   pathname: '/privacy-policy',
   keywords: ['privacy policy Faridabad', 'builder floor privacy', 'real estate website privacy']
@@ -11,8 +12,8 @@ const jsonLd = buildJsonLd('/privacy-policy');
 
 export default function PrivacyPolicyPage() {
   return (
-    <section className="container py-16">
-      <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
+    <section className="container py-24">
+      <JsonLd data={jsonLd} />
       <div className="max-w-4xl space-y-6">
         <p className="text-sm font-semibold uppercase tracking-[0.35em] text-blue-600">Privacy Policy</p>
         <h1 className="text-4xl font-semibold tracking-tight text-slate-950 sm:text-5xl">Your data and how we use it</h1>
